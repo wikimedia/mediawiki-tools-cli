@@ -138,7 +138,8 @@ func newServiceUpCmdP(name *string, onCreateText string, opts *dockercompose.UpO
 				return err
 			}
 			if len(onCreateText) > 0 {
-				fmt.Fprint(cmd.ErrOrStderr(), cli.RenderMarkdown(onCreateText))
+				text := strings.ReplaceAll(onCreateText, "`wm dev ", "`"+cmd.Root().Name()+" dev ")
+				fmt.Fprint(cmd.ErrOrStderr(), cli.RenderMarkdown(text))
 			}
 			return DefaultForUser().MergeRunningResumeServices()
 		},
