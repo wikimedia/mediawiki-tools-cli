@@ -9,7 +9,7 @@ require (
 	github.com/alecthomas/assert v1.0.0
 	github.com/andygrunwald/go-gerrit v1.2.0
 	github.com/blang/semver v3.5.1+incompatible
-	github.com/charmbracelet/bubbles v1.0.0
+	github.com/charmbracelet/bubbles v1.0.1
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/glamour v1.0.0
 	github.com/charmbracelet/lipgloss v1.1.1
