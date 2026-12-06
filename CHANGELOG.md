@@ -5,10 +5,44 @@ All notable changes to this project will be documented in this file.
 Each tagged release MUST have a section 2 heading starting at the time of release `## TAG-NAME...` or Gitlab release
 notes will be missed.
 
-## v0.37.1
+## v0.38.0
+
+- New services:
+    - Added `mw liftwing models list`, `models info` and `predict` to discover public Wikimedia machine learning models, inspect their request schemas and submit predictions without credentials.
+    - Added `mw tools sal recent` and `search` to read public Server Admin Log entries, with project, date and pagination filters.
+
+- Gerrit:
+    - Added `mw gerrit list`, `view` and `diff` to search and inspect reviews, votes, submit requirements and patchset differences.
+    - Added `mw gerrit checkout` and `fetch` to download specific patchsets into an existing checkout.
+    - Added `mw gerrit push` for review uploads over SSH or HTTPS, including dry runs and work-in-progress uploads using `--wip`.
+    - Added `mw gerrit setup --check`, hook installation, push-protocol configuration and `ssh-key add`.
+    - Added `mw gerrit ci status`, including `--watch`, and `ci logs` for public Jenkins and Zuul results.
+    - Added `mw gerrit demo` to find Patch Demo wikis for a change or open the form for creating one.
+
+- Service setup:
+    - Added `mw gitlab setup --check` to diagnose saved profiles and repository access.
+    - Added `mw toolforge setup --check` to check SSH access and access to a selected tool account.
 
 - Development environment (`mw dev`):
-    - `mw dev traefik`: Disable SELinux isolation for `docker-socket-proxy`.
+    - Added support for rootless Docker and Podman, including local socket selection and container-user handling for bind-mounted source files.
+    - Added the `wmf-wikifarm` recipe with multiple local Wikimedia-style wikis, shared login, a private wiki and supporting services.
+    - Added optional Swift upload storage and Thumbor thumbnail rendering, including private-file access through MediaWiki.
+    - Fixed Shellbox service configuration and remote execution.
+    - Allowed recipes to initialize a fresh MediaWiki checkout.
+    - Fixed SELinux compatibility for Traefik’s Docker socket proxy.
+    - Validated gateway origins before sending authentication credentials.
+    - Restricted remote recipe downloads to HTTPS, with loopback HTTP support, download-size limits and redirect validation.
+    - Updated Traefik from v3.7.19 to v3.8.0, Cloudflared from 2026.11.1 to 2026.11.2, and OpenSearch from 2.19.7 to 2.19.8.
+    - Updated the Wikimedia Thumbor image to `2026-12-01-100305-production`.
+
+- Output and configuration:
+    - Standardized logging and error handling, keeping diagnostics on stderr and command data on stdout.
+    - Improved handling of failed output writes and reporting when wiki changes have already completed.
+    - Allowed startup with an existing read-only configuration and improved configuration error recovery.
+
+- Other improvements:
+    - Expanded integration coverage for rootless engines, SELinux, Shellbox, recipes, storage and self-updates.
+    - Updated the MCP SDK to 1.9.0, Docker CLI, MySQL libraries, terminal UI dependencies and other Go dependencies.
 
 ## v0.37.0
 
