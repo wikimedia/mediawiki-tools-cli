@@ -20,6 +20,32 @@ func TestNewerTagsUseVersionOrder(t *testing.T) {
 	}
 }
 
+func TestNewerTagsUseSecurityRevisionOrder(t *testing.T) {
+	tests := []struct {
+		name    string
+		current string
+		tags    []string
+		want    []string
+	}{
+		{"PHP downgrade", "1.0.0-s13", []string{"1.0.0-s9", "1.0.0-s12", "1.0.0-s13", "1.0.0"}, []string{}},
+		{"Quibble downgrade", "1.22.0-s15", []string{"1.22.0-s9", "1.22.0-s14", "1.22.0-s15", "1.22.0"}, []string{}},
+		{"numeric ordering", "1.0.0-s9", []string{"1.0.0-s100", "1.0.0-s20", "1.0.0-s2", "1.0.0-s11", "1.0.0-s10"}, []string{"1.0.0-s10", "1.0.0-s11", "1.0.0-s20", "1.0.0-s100"}},
+		{"newer base release", "1.0.0-s13", []string{"1.1.0", "1.0.1-s1", "1.0.0-s14", "1.0.1", "0.9.0-s99"}, []string{"1.0.0-s14", "1.0.1-s1", "1.0.1", "1.1.0"}},
+		{"ordinary prereleases", "1.0.0-rc.2", []string{"1.0.0-rc.10", "1.0.0", "1.0.0-rc.1"}, []string{"1.0.0-rc.10", "1.0.0"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := keepNewerTags(tt.current, tt.tags)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("got %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestTagFilterMatchesWholeTag(t *testing.T) {
 	tests := []struct {
 		name    string

@@ -278,6 +278,14 @@ func (i ImageData) humanURLForImageName() string {
 	return "https://hub.docker.com/_/" + imageName + "/tags"
 }
 
+var securityRevisionPattern = regexp.MustCompile(`-s(\d+)$`)
+
+func versionForImageTag(tag string) (*version.Version, error) {
+	// Wikimedia security revisions need a numeric prerelease component: s.13
+	// compares numerically with s.9, whereas s13 and s9 compare as text.
+	return version.NewVersion(securityRevisionPattern.ReplaceAllString(tag, "-s.$1"))
+}
+
 func keepNewerTags(currentTag string, allTags []string) ([]string, error) {
 	// There will be no newer tags if the current tag is "latest"
 	if currentTag == "latest" {
@@ -285,17 +293,16 @@ func keepNewerTags(currentTag string, allTags []string) ([]string, error) {
 	}
 
 	// Parse the currently used version
-	current, err := version.NewVersion(currentTag)
+	current, err := versionForImageTag(currentTag)
 	if err != nil {
 		return nil, fmt.Errorf("invalid current tag %q: %w", currentTag, err)
 	}
 
 	// Is the currently used version a WMF security release?
 	// If so, add the original release to a list to skip...
-	regex := `\-s\d+$`
 	skipTags := []string{}
-	if stringMatchesRegex(currentTag, regex) {
-		noSecurityTag := regexp.MustCompile(regex).ReplaceAllString(currentTag, "")
+	if securityRevisionPattern.MatchString(currentTag) {
+		noSecurityTag := securityRevisionPattern.ReplaceAllString(currentTag, "")
 		skipTags = append(skipTags, noSecurityTag)
 	}
 
@@ -305,7 +312,7 @@ func keepNewerTags(currentTag string, allTags []string) ([]string, error) {
 		if stringsutil.StringInSlice(tag, skipTags) {
 			continue
 		}
-		compare, err := version.NewVersion(tag)
+		compare, err := versionForImageTag(tag)
 		if err != nil {
 			continue
 		}
@@ -315,8 +322,8 @@ func keepNewerTags(currentTag string, allTags []string) ([]string, error) {
 	}
 
 	sort.SliceStable(newerTags, func(i, j int) bool {
-		left, _ := version.NewVersion(newerTags[i])
-		right, _ := version.NewVersion(newerTags[j])
+		left, _ := versionForImageTag(newerTags[i])
+		right, _ := versionForImageTag(newerTags[j])
 		return left.LessThan(right)
 	})
 	return newerTags, nil
