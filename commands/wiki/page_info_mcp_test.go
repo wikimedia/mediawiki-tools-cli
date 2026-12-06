@@ -1,6 +1,7 @@
 package wiki
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -59,11 +60,22 @@ func TestPageInfoMCPMatchesPublicOnlyCLIJSON(t *testing.T) {
 	if err != nil || result.IsError {
 		t.Fatalf("page info: %+v, %v", result, err)
 	}
-	var cliJSON any
-	if err := json.Unmarshal([]byte(stdout), &cliJSON); err != nil {
+	mcpJSON, err := json.Marshal(result.StructuredContent)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(cliJSON, result.StructuredContent) {
+	// Compare wire JSON, preserving exact numbers rather than SDK-specific Go types.
+	decodeJSON := func(data []byte) any {
+		t.Helper()
+		decoder := json.NewDecoder(bytes.NewReader(data))
+		decoder.UseNumber()
+		var value any
+		if err := decoder.Decode(&value); err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+	if !reflect.DeepEqual(decodeJSON([]byte(stdout)), decodeJSON(mcpJSON)) {
 		t.Fatalf("CLI and MCP JSON differ: CLI %s, MCP %+v", stdout, result.StructuredContent)
 	}
 }
