@@ -1,6 +1,6 @@
 image-update:
     stage: test
-    image: golang:1.26.11
+    image: golang:1.26.12
     cache: {}
     before_script:
       - apt update
