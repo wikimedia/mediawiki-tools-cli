@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 Each tagged release MUST have a section 2 heading starting at the time of release `## TAG-NAME...` or Gitlab release
 notes will be missed.
 
+## v0.38.1
+
+- Development environment (`mw dev`):
+    - `bookworm-php83-fpm`: `1.0.0-s13` → `1.0.0-s14`
+    - `quibble-bookworm-php83`: `1.22.0-s15` → `1.22.0-s16`
+    - Redis: `8.6.8` → `8.6.10`
+    - Traefik: `v3.8.0` → `v3.8.1`
+    - Cloudflared: `2026.11.2` → `2026.12.0`
+    - Wikimedia Thumbor image: `2026-12-01-100305-production` → `2026-12-07-074457-production`
+
 ## v0.38.0
 
 - New services:
