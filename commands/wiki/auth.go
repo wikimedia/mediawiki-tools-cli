@@ -425,7 +425,6 @@ func accountTokensWithProgress(ctx context.Context, a config.WikiProfile, force 
 			progress(message)
 		}
 	}
-	report("Reading saved OAuth credentials; unlock your password manager and approve access if prompted.")
 	var tokens wikiauth.Tokens
 	_, err := a.Credential().Update(ctx, func(value string) (string, error) {
 		latest, err := config.LoadWikiProfile(a.Realm, a.Name)
@@ -450,7 +449,6 @@ func accountTokensWithProgress(ctx context.Context, a config.WikiProfile, force 
 		if err != nil {
 			return "", err
 		}
-		report("Saving refreshed OAuth credentials; approve the entry update in your password manager if prompted.")
 		return string(encoded), nil
 	})
 	return tokens, err

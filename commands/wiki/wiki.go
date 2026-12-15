@@ -106,7 +106,7 @@ func loginIfCredentialsProvided(w *mwclient.Client, clients ...*http.Client) err
 			return fmt.Errorf("wiki is outside the saved profile's site scope")
 		}
 		if a.Method == "oauth" {
-			tokens, err := accountTokensWithProgress(wikiContext, a, false, wikiProgress)
+			tokens, err := accountTokens(wikiContext, a, false)
 			if err != nil {
 				return err
 			}
