@@ -139,8 +139,8 @@ tunnel enwiki dewiki --dry-run
 			} else if _, err := lookpath.NeedExecutables([]string{"ssh"}); err != nil {
 				return err
 			}
-			cmd.Print(cmdgloss.Block(lines))
 			if dryRun {
+				cmd.Print(cmdgloss.Block(lines))
 				quoted := []string{"ssh"}
 				for _, arg := range sshArgs {
 					quoted = append(quoted, toolforge.QuoteShellArgument(arg))
@@ -151,7 +151,8 @@ tunnel enwiki dewiki --dry-run
 			if err := checkReplicaSSHForwards(cmd.Context(), connection); err != nil {
 				return err
 			}
-			cmd.Println("Connecting through Toolforge. Press Ctrl+C to close all forwards. Close idle connections in your DB client.")
+			cmd.PrintErr(cmdgloss.Block(lines))
+			cmd.PrintErrln("Connecting through Toolforge. Press Ctrl+C to close all forwards. Close idle connections in your DB client.")
 			ctx, stop := ossignal.NotifyContext(cmd.Context(), os.Interrupt, syscall.SIGTERM)
 			defer stop()
 			ssh := osexec.CommandContext(ctx, "ssh", sshArgs...) // #nosec G204

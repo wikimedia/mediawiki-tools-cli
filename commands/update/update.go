@@ -300,10 +300,10 @@ update --version=https://gitlab.wikimedia.org/repos/releng/cli/-/jobs/252738/art
 				releasesUpdatedThrough, err := updater.RelengCliGetReleasesBetweenTags(currDetails.Version.Tag(), targetVersion.Tag())
 				if err != nil {
 					cmd.PrintErrf("Warning: could not fetch release notes for transition %s -> %s: %v\n", currDetails.Version, targetVersion, err)
-					cmd.Println("You can try running the following command to see the last version's changelog:")
-					cmd.Println("  " + strings.Replace(targetVersion.ReleaseNotesCommand(), cli.DefaultCommandName+" ", cmd.Root().Name()+" ", 1))
-					cmd.Println("Or view the changelog online:")
-					cmd.Println("  " + targetVersion.ReleasePage())
+					cmd.PrintErrln("You can try running the following command to see the last version's changelog:")
+					cmd.PrintErrln("  " + strings.Replace(targetVersion.ReleaseNotesCommand(), cli.DefaultCommandName+" ", cmd.Root().Name()+" ", 1))
+					cmd.PrintErrln("Or view the changelog online:")
+					cmd.PrintErrln("  " + targetVersion.ReleasePage())
 				} else {
 					cmd.Printf("\nRelease notes for transition %s -> %s:\n\n", currDetails.Version, targetVersion)
 					if len(releasesUpdatedThrough) == 0 {
