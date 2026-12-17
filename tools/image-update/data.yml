@@ -131,7 +131,7 @@ images:
     requireRegex: ^v0\.\d+\.\d+$
 
   # Prometheus server for local metrics.
-  - image: prom/prometheus:v3.16.0
+  - image: prom/prometheus:v3.17.0
     requireRegex: ^v3\.\d+\.\d+$
 
   # Grafana dashboards for local metrics.
