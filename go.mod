@@ -15,7 +15,7 @@ require (
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/cli/cli/v2 v2.97.0
-	github.com/docker/cli v29.10.1+incompatible
+	github.com/docker/cli v29.10.2+incompatible
 	github.com/fatih/color v1.19.0
 	github.com/go-mysql-org/go-mysql v1.17.0
 	github.com/go-sql-driver/mysql v1.11.0
