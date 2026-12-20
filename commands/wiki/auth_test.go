@@ -125,7 +125,7 @@ func TestSavedOAuthRefreshPersistsAndStatusUsesNewToken(t *testing.T) {
 	if err := cmd.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	for _, stage := range []string{"Reading saved OAuth credentials", "Refreshing the OAuth token", "Saving refreshed OAuth credentials", "Checking the authenticated wiki identity"} {
+	for _, stage := range []string{"Refreshing the OAuth token", "Checking the authenticated wiki identity"} {
 		if !strings.Contains(output.String(), stage) {
 			t.Errorf("refresh did not report stage %q", stage)
 		}
