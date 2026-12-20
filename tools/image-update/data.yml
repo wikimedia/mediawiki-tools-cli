@@ -103,7 +103,7 @@ images:
     requireRegex: ^v2\.\d+\.\d+-\d+$
 
   # OpenSearch Dashboards UI for the local logs stack.
-  - image: opensearchproject/opensearch-dashboards:2.19.7
+  - image: opensearchproject/opensearch-dashboards:2.19.9
     requireRegex: ^2\.19\.\d+$
 
   # Vector log collector for the local logs stack.
