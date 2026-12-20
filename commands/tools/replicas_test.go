@@ -103,8 +103,8 @@ func TestReplicaTunnelSSHArgumentsAndIO(t *testing.T) {
 	if err := cmd.Execute(); err != nil {
 		t.Fatal(err)
 	}
-	if !called || !strings.Contains(output.String(), "enwiki_p  127.0.0.1:13306") || !strings.Contains(output.String(), "dewiki_p  127.0.0.1:13307") {
-		t.Fatalf("missing SSH call or mappings: %s", output.String())
+	if !called || !strings.Contains(stderr.String(), "enwiki_p  127.0.0.1:13306") || !strings.Contains(stderr.String(), "dewiki_p  127.0.0.1:13307") || !strings.Contains(stderr.String(), "Connecting through Toolforge") || output.Len() != 0 {
+		t.Fatalf("unexpected tunnel streams: stdout=%q stderr=%q", output.String(), stderr.String())
 	}
 }
 
