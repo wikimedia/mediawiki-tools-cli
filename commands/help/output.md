@@ -18,6 +18,12 @@ mw version --output table
 mw version --output json
 ```
 
+Add `-vv` to include Git build metadata:
+
+```sh
+mw version -vv --output table
+```
+
 Print just the version string:
 
 ```sh

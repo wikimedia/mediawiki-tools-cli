@@ -2,7 +2,6 @@ package version
 
 import (
 	"fmt"
-	"reflect"
 
 	"github.com/spf13/cobra"
 	"gitlab.wikimedia.org/repos/releng/cli/internal/cli"
@@ -11,24 +10,47 @@ import (
 	"gitlab.wikimedia.org/repos/releng/cli/internal/util/output"
 )
 
-func Cmd() *cobra.Command {
-	type VersionInfo struct {
-		BuildDate  string `json:"build_date"`
-		Version    string `json:"version"`
-		Releases   string `json:"releases"`
-		GitCommit  string `json:"git_commit"`
-		GitBranch  string `json:"git_branch"`
-		GitState   string `json:"git_state"`
-		GitSummary string `json:"git_summary"`
-	}
+type gitVersionInfo struct {
+	GitCommit  string `json:"git_commit"`
+	GitBranch  string `json:"git_branch"`
+	GitState   string `json:"git_state"`
+	GitSummary string `json:"git_summary"`
+}
 
+type versionInfo struct {
+	BuildDate string `json:"build_date"`
+	Version   string `json:"version"`
+	Releases  string `json:"releases"`
+	*gitVersionInfo
+}
+
+func (info versionInfo) fields() [][2]string {
+	fields := [][2]string{
+		{"BuildDate", info.BuildDate},
+		{"Version", info.Version},
+		{"Releases", info.Releases},
+	}
+	if info.gitVersionInfo != nil {
+		fields = append(fields,
+			[2]string{"GitCommit", info.GitCommit},
+			[2]string{"GitBranch", info.GitBranch},
+			[2]string{"GitState", info.GitState},
+			[2]string{"GitSummary", info.GitSummary},
+		)
+	}
+	return fields
+}
+
+func Cmd() *cobra.Command {
 	out := output.Output{}
 	cmd := &cobra.Command{
 		Use:   "version",
 		Short: "Output the version information",
+		Long:  "Output the version information. Use -vv to include Git build metadata.",
 		Example: cobrautil.NormalizeExample(`version
 version --output=json
-version --output=jq --format='.Version'`),
+version --output=jq --format='.version'
+version -vv`),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if output.Type(out.Type) == output.WebType {
 				if cli.VersionDetails.Version == "latest" {
@@ -41,16 +63,18 @@ version --output=jq --format='.Version'`),
 				return nil
 			}
 
-			info := VersionInfo{
+			info := versionInfo{
 				BuildDate: cli.VersionDetails.BuildDate,
 				Version:   cli.VersionDetails.Version.String(),
 				Releases:  "https://gitlab.wikimedia.org/repos/releng/cli/-/releases",
 			}
 			if cli.Opts.Verbosity > 1 {
-				info.GitCommit = cli.VersionDetails.GitCommit
-				info.GitBranch = cli.VersionDetails.GitBranch
-				info.GitState = cli.VersionDetails.GitState
-				info.GitSummary = cli.VersionDetails.GitSummary
+				info.gitVersionInfo = &gitVersionInfo{
+					GitCommit:  cli.VersionDetails.GitCommit,
+					GitBranch:  cli.VersionDetails.GitBranch,
+					GitState:   cli.VersionDetails.GitState,
+					GitSummary: cli.VersionDetails.GitSummary,
+				}
 			}
 
 			return out.Print(cmd, info)
@@ -66,27 +90,17 @@ version --output=jq --format='.Version'`),
 		output.WithTableBinding(&output.TableBinding{
 			Headings: []string{"Version Information", "Value"},
 			ProcessObjects: func(object interface{}, table *output.Table) {
-				info, ok := object.(VersionInfo)
-				if ok {
-					val := reflect.ValueOf(info)
-					typ := val.Type()
-					for i := 0; i < val.NumField(); i++ {
-						field := typ.Field(i)
-						value := val.Field(i).Interface()
-						table.AddRowS(field.Name, fmt.Sprintf("%v", value))
+				if info, ok := object.(versionInfo); ok {
+					for _, field := range info.fields() {
+						table.AddRowS(field[0], field[1])
 					}
 				}
 			},
 		}),
 		output.WithPrettyBinding(func(object interface{}, pretty *output.Pretty) {
-			info, ok := object.(VersionInfo)
-			if ok {
-				val := reflect.ValueOf(info)
-				typ := val.Type()
-				for i := 0; i < val.NumField(); i++ {
-					field := typ.Field(i)
-					value := val.Field(i).Interface()
-					pretty.AddItem("Version Information", fmt.Sprintf("%s: %v", field.Name, value))
+			if info, ok := object.(versionInfo); ok {
+				for _, field := range info.fields() {
+					pretty.AddItem("Version Information", fmt.Sprintf("%s: %s", field[0], field[1]))
 				}
 			}
 		}),
