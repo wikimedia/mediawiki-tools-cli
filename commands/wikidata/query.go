@@ -16,14 +16,19 @@ import (
 	"golang.org/x/term"
 )
 
+const (
+	qleverEndpoint     = "https://query-next.wikidata.org/sparql"
+	blazegraphEndpoint = "https://query.wikidata.org/sparql"
+)
+
 func NewQueryCmd() *cobra.Command {
 	var endpoint, format, file string
 	var timeout time.Duration
 	cmd := &cobra.Command{
 		Use:     "query [SPARQL]",
 		Short:   "Run a SPARQL query against Wikidata Query Service",
-		Long:    "Submit a SPARQL query to the public Wikidata Query Service and write its response to stdout. The public endpoint has a short execution deadline; keep queries selective and avoid repeated polling.",
-		Example: "query 'SELECT ?item WHERE { ?item wdt:P31 wd:Q5 } LIMIT 10'\nquery --file people.rq --format csv\nquery --format tsv < query.rq",
+		Long:    "Submit a SPARQL query to the public Wikidata Query Service and write its response to stdout. QLever is used by default. The public endpoint has a short execution deadline; keep queries selective and avoid repeated polling.",
+		Example: "query 'SELECT ?item WHERE { ?item wdt:P31 wd:Q5 } LIMIT 10'\nquery --file people.rq --format csv\nquery --endpoint blazegraph --file people.rq\nquery --format tsv < query.rq",
 		Args:    cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			var query string
@@ -58,10 +63,14 @@ func NewQueryCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return submit(cmd.Context(), endpoint, query, accept, timeout, cmd.OutOrStdout())
+			endpointURL, err := resolveEndpoint(endpoint)
+			if err != nil {
+				return err
+			}
+			return submit(cmd.Context(), endpointURL, query, accept, timeout, cmd.OutOrStdout())
 		},
 	}
-	cmd.Flags().StringVar(&endpoint, "endpoint", "https://query.wikidata.org/sparql", "SPARQL endpoint URL")
+	cmd.Flags().StringVar(&endpoint, "endpoint", "qlever", "SPARQL endpoint: qlever (next), blazegraph (old), or an HTTPS URL")
 	cmd.Flags().StringVar(&format, "format", "json", "Response format: json, csv, tsv, or xml")
 	cmd.Flags().StringVarP(&file, "file", "f", "", "Read the SPARQL query from a file")
 	cmd.Flags().DurationVar(&timeout, "timeout", 75*time.Second, "Client timeout (maximum 75s; allows time for the server's timeout response)")
@@ -83,11 +92,21 @@ func acceptFor(format string) (string, error) {
 	}
 }
 
-func submit(parent context.Context, endpoint, query, accept string, timeout time.Duration, out io.Writer) error {
-	u, err := url.Parse(endpoint)
-	if err != nil || u.Scheme != "https" || u.Host == "" {
-		return fmt.Errorf("--endpoint must be an HTTPS URL")
+func resolveEndpoint(endpoint string) (string, error) {
+	switch endpoint {
+	case "qlever", "next":
+		return qleverEndpoint, nil
+	case "blazegraph", "old":
+		return blazegraphEndpoint, nil
 	}
+	u, err := url.Parse(endpoint)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" {
+		return "", fmt.Errorf("--endpoint must be qlever, next, blazegraph, old, or an HTTPS URL")
+	}
+	return endpoint, nil
+}
+
+func submit(parent context.Context, endpoint, query, accept string, timeout time.Duration, out io.Writer) error {
 	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 	form := url.Values{"query": {query}}
