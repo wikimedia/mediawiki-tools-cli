@@ -53,7 +53,7 @@ func DetectKeyring(ctx context.Context) Availability {
 		}
 	}
 	if isLocked {
-		return Availability{Available: true, Detail: "persistent Secret Service keyring found; unlocking may be required"}
+		return Availability{Available: true, Locked: true, Detail: "persistent Secret Service keyring found; unlocking may be required"}
 	}
 	return Availability{Available: true, Detail: "persistent Secret Service keyring found"}
 }

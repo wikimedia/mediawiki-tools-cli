@@ -33,6 +33,8 @@ func newWikiAuthCmd() *cobra.Command {
 	return cmd
 }
 
+var preflightWikiStorage = config.Credential.PreflightCredentialStorage
+
 func newWikiLoginCmd() *cobra.Command {
 	var method, provider, clientID, redirectURI string
 	var scopes, sites []string
@@ -146,6 +148,8 @@ func newWikiLoginCmd() *cobra.Command {
 			}
 
 			var secret string
+			var selectedProvider string
+			var firstUseProvider bool
 			if method == "oauth" {
 				if !cmd.Flags().Changed("client-id") {
 					preset, ok := wikiauth.BuiltinPreset(realm)
@@ -159,6 +163,11 @@ func newWikiLoginCmd() *cobra.Command {
 				}
 				a.ClientID, a.RedirectURI = clientID, redirectURI
 				requested, err := requestedOAuthScopes(cmd, clientID, scopes, allScopes, cli.CanAskForInput(), previous, chooseOAuthScopes)
+				if err != nil {
+					return err
+				}
+
+				selectedProvider, firstUseProvider, err = preflightWikiStorage(a.Credential(), cmd.Context(), insecure, provider)
 				if err != nil {
 					return err
 				}
@@ -255,6 +264,11 @@ func newWikiLoginCmd() *cobra.Command {
 				}
 			}
 			metadata := make(map[string]any)
+			if firstUseProvider {
+				// Do not persist the choice until the profile save succeeds.
+				metadata["secrets.provider"] = selectedProvider
+				provider = selectedProvider
+			}
 			for key, value := range a.Metadata() {
 				metadata[key] = value
 			}

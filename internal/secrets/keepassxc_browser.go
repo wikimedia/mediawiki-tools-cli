@@ -24,6 +24,8 @@ func PairKeePassXCBrowser(ctx context.Context, proxy string) error {
 	return browserClient().Pair(ctx, proxy)
 }
 
+func CheckKeePassXCPairing(ctx context.Context) error { return browserClient().CheckPairing(ctx) }
+
 func KeePassXCBrowserStatus() (string, error) { return browserClient().Status() }
 
 func ForgetKeePassXCBrowser() error { return browserClient().Disconnect() }

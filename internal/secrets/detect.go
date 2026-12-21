@@ -5,6 +5,7 @@ type Availability struct {
 	Available    bool
 	Detail       string
 	NeedsPairing bool
+	Locked       bool
 }
 
 func DetectKeePassXC() Availability {

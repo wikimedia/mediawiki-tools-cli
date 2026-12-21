@@ -452,6 +452,16 @@ func (c *Client) Pair(ctx context.Context, proxy string) error {
 	return nil
 }
 
+// CheckPairing confirms the configured database and association without accessing entries.
+func (c *Client) CheckPairing(ctx context.Context) error {
+	s, _, err := c.pairedBrowser(ctx, "")
+	if err != nil {
+		return err
+	}
+	s.close()
+	return nil
+}
+
 func (c *Client) pairedBrowser(ctx context.Context, expectedHash string) (*browserSession, browserPairing, error) {
 	p, err := c.loadBrowserPairing()
 	if err != nil {

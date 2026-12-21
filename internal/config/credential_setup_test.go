@@ -275,3 +275,28 @@ func TestNativeWindowsStorageChoicesAreNotDuplicated(t *testing.T) {
 		t.Fatal("native keyring fallback was hidden")
 	}
 }
+
+func TestCredentialPreflightUnreadyKeyring(t *testing.T) {
+	isolatedConfig(t)
+	old := detectKeyring
+	t.Cleanup(func() { detectKeyring = old })
+	for _, tc := range []struct {
+		status secrets.Availability
+		want   string
+	}{
+		{secrets.Availability{Detail: "missing session"}, "unavailable"},
+		{secrets.Availability{Available: true, Locked: true}, "locked"},
+		{secrets.Availability{Available: true}, ""},
+	} {
+		detectKeyring = func(context.Context) secrets.Availability { return tc.status }
+		c := Credential{}
+		selected, _, err := c.PreflightCredentialStorage(context.Background(), false, "keyring")
+		if tc.want == "" {
+			if err != nil || selected != "keyring" {
+				t.Fatalf("ready keyring: %s %v", selected, err)
+			}
+		} else if err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Fatalf("expected %s, got %v", tc.want, err)
+		}
+	}
+}

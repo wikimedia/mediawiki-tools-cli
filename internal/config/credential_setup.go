@@ -79,3 +79,63 @@ func credentialStorageChoices(platform string, keyring, keepass, windows secrets
 	labels = append(labels, "Plaintext configuration (unencrypted)")
 	return providers, labels
 }
+
+// PreflightCredentialStorage resolves the destination before acquiring an OAuth
+// token. It checks availability without reading or writing any stored entry.
+// Selection is returned so the caller can record a first-use default only once
+// the credential is saved successfully. An unnamed profile has no saved
+// binding to resolve until the OAuth identity is known.
+func (c Credential) PreflightCredentialStorage(ctx context.Context, insecure bool, override string) (selected string, firstUse bool, err error) {
+	if insecure {
+		if override != "" {
+			return "", false, fmt.Errorf("a provider cannot be combined with insecure storage")
+		}
+		return "", false, nil
+	}
+	target, err := c.CredentialProvider(override)
+	if err != nil {
+		return "", false, err
+	}
+	if target == "" {
+		if credentialStorageInteractive() {
+			target, err = chooseCredentialProvider()
+			if err != nil {
+				return "", false, err
+			}
+			firstUse = true
+		} else {
+			target = "keyring"
+		}
+	}
+	if err := ValidateCredentialProvider(target); err != nil {
+		return "", false, err
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	var available secrets.Availability
+	switch target {
+	case "plaintext":
+		return target, firstUse, nil
+	case "keyring":
+		available = detectKeyring(ctx)
+	case secrets.WindowsProvider:
+		available = detectWindowsCredentials(ctx)
+	case "keepassxc":
+		available = detectKeePassXC()
+	}
+	if !available.Available {
+		return "", false, fmt.Errorf("%s credential storage is unavailable: %s", target, available.Detail)
+	}
+	if available.Locked {
+		return "", false, fmt.Errorf("%s credential storage is locked; unlock it before authorizing OAuth", target)
+	}
+	if target == "keepassxc" {
+		if available.NeedsPairing {
+			return "", false, fmt.Errorf("KeePassXC is not paired; use config secrets keepassxc connect before authorizing OAuth")
+		}
+		if err := secrets.CheckKeePassXCPairing(ctx); err != nil {
+			return "", false, fmt.Errorf("KeePassXC credential storage is not ready: %w", err)
+		}
+	}
+	return target, firstUse, nil
+}

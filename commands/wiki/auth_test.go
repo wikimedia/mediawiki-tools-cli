@@ -38,6 +38,11 @@ func TestMain(m *testing.M) {
 func isolateWikiProfiles(t *testing.T) {
 	t.Helper()
 	keyring.MockInit()
+	oldPreflight := preflightWikiStorage
+	preflightWikiStorage = func(c config.Credential, ctx context.Context, insecure bool, provider string) (string, bool, error) {
+		return provider, false, nil
+	}
+	t.Cleanup(func() { preflightWikiStorage = oldPreflight })
 	if err := config.PutDiskConfig(koanf.New(".")); err != nil {
 		t.Fatal(err)
 	}
@@ -427,5 +432,31 @@ func TestOAuthReauthorizationRequiresExplicitReplacement(t *testing.T) {
 				t.Fatal("replacement token appeared in output")
 			}
 		})
+	}
+}
+
+func TestOAuthStorageFailurePrecedesAuthorization(t *testing.T) {
+	isolateWikiProfiles(t)
+	preflightWikiStorage = func(c config.Credential, ctx context.Context, insecure bool, provider string) (string, bool, error) {
+		if provider != "keyring" || c.Key != "wiki.profiles.wikimedia.personal.token" {
+			t.Fatalf("unexpected credential: %v, provider: %s", c, provider)
+		}
+		return "", false, errors.New("fixture: store locked")
+	}
+	cmd := NewWikiCmd()
+	var out, stderr bytes.Buffer
+	cmd.SetOut(&out)
+	cmd.SetErr(&stderr)
+	cmd.SetIn(strings.NewReader(""))
+	cmd.SetArgs([]string{"auth", "login", "--profile", "wikimedia/personal", "--provider", "keyring", "--manual", "--no-browser", "--scope", "basic"})
+	err := cmd.Execute()
+	if err == nil || !strings.Contains(err.Error(), "fixture: store locked") {
+		t.Fatalf("expected storage failure, got %v", err)
+	}
+	if strings.Contains(out.String()+stderr.String(), "oauth2/authorize") {
+		t.Fatalf("authorization URL emitted: %s %s", out.String(), stderr.String())
+	}
+	if config.State().OnDiskKoanf.Exists("wiki.profiles.wikimedia.personal.token") {
+		t.Fatal("credential saved despite preflight failure")
 	}
 }
