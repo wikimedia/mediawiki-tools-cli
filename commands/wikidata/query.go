@@ -51,8 +51,8 @@ func NewQueryCmd() *cobra.Command {
 			if strings.TrimSpace(query) == "" {
 				return fmt.Errorf("provide a SPARQL query as an argument, with --file, or on stdin")
 			}
-			if timeout <= 0 || timeout > time.Minute {
-				return fmt.Errorf("--timeout must be greater than zero and no more than 1m (the public endpoint deadline)")
+			if timeout <= 0 || timeout > 75*time.Second {
+				return fmt.Errorf("--timeout must be greater than zero and no more than 75s")
 			}
 			accept, err := acceptFor(format)
 			if err != nil {
@@ -64,7 +64,7 @@ func NewQueryCmd() *cobra.Command {
 	cmd.Flags().StringVar(&endpoint, "endpoint", "https://query.wikidata.org/sparql", "SPARQL endpoint URL")
 	cmd.Flags().StringVar(&format, "format", "json", "Response format: json, csv, tsv, or xml")
 	cmd.Flags().StringVarP(&file, "file", "f", "", "Read the SPARQL query from a file")
-	cmd.Flags().DurationVar(&timeout, "timeout", 55*time.Second, "Request timeout (maximum 1m)")
+	cmd.Flags().DurationVar(&timeout, "timeout", 75*time.Second, "Client timeout (maximum 75s; allows time for the server's timeout response)")
 	return cmd
 }
 
