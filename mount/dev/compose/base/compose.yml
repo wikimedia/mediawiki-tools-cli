@@ -12,6 +12,7 @@ services:
       dps:
         ipv4_address: ${NETWORK_SUBNET_PREFIX}.10
     command: "${DPS_BOOTSTRAP_OPTIONS:--XX:MaxHeapSize=50m -XX:MaxNewSize=10m}"
+    dns: "${DPS_REMOTE_DNS:-}"
 
   dashboard:
     image: "${DASHBOARD_IMAGE:-golang:1.23-alpine}"
