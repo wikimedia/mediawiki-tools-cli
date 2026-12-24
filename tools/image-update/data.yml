@@ -184,23 +184,23 @@ imageGroups:
     sameTagMatcher: ^(\d{4}\-\d{2}\-\d{2}\-\d{6})\-
     images:
       # Shellbox image for media processing.
-      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-media83
+      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-media83
         requireRegex: ^\d{4}\-\d{2}\-\d{2}\-\d{6}\-media83$
 
       # Shellbox image for PHP RPC.
-      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-php-rpc83
+      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-php-rpc83
         requireRegex: ^\d{4}\-\d{2}\-\d{2}\-\d{6}\-php-rpc83$
 
       # Shellbox image for score processing.
-      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-score83
+      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-score83
         requireRegex: ^\d{4}\-\d{2}\-\d{2}\-\d{6}\-score83$
 
       # Shellbox image for SyntaxHighlight.
-      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-syntaxhighlight83
+      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-syntaxhighlight83
         requireRegex: ^\d{4}\-\d{2}\-\d{2}\-\d{6}\-syntaxhighlight83$
 
       # Shellbox image for Timeline rendering.
-      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-timeline83
+      - image: docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-timeline83
         requireRegex: ^\d{4}\-\d{2}\-\d{2}\-\d{6}\-timeline83$
 
 # Files and directories scanned for image references.

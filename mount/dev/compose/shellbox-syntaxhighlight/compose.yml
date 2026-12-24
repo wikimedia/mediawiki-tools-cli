@@ -6,7 +6,7 @@
 
 services:
   shellbox-syntaxhighlight:
-    image: "${SHELLBOX_SYNTAXHIGHLIGHT_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-syntaxhighlight83}"
+    image: "${SHELLBOX_SYNTAXHIGHLIGHT_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-syntaxhighlight83}"
     restart: unless-stopped
     volumes:
       - shellbox-syntaxhighlight-run:/run/shared

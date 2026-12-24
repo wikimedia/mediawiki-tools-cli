@@ -6,7 +6,7 @@
 
 services:
   shellbox-php-rpc:
-    image: "${SHELLBOX_PHP_RPC_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-php-rpc83}"
+    image: "${SHELLBOX_PHP_RPC_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-php-rpc83}"
     restart: unless-stopped
     volumes:
       - shellbox-php-rpc-run:/run/shared
