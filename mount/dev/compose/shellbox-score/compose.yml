@@ -6,7 +6,7 @@
 
 services:
   shellbox-score:
-    image: "${SHELLBOX_SCORE_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-score83}"
+    image: "${SHELLBOX_SCORE_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-score83}"
     restart: unless-stopped
     volumes:
       - shellbox-score-run:/run/shared

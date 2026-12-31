@@ -6,7 +6,7 @@
 
 services:
   shellbox-media:
-    image: "${SHELLBOX_MEDIA_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-10-145451-media83}"
+    image: "${SHELLBOX_MEDIA_IMAGE:-docker-registry.wikimedia.org/wikimedia/mediawiki-libs-shellbox:2026-12-23-082429-media83}"
     restart: unless-stopped
     volumes:
       - shellbox-media-run:/run/shared
